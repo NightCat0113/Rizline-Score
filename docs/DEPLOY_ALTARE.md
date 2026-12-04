@@ -128,8 +128,8 @@ In the GitHub repo: **Settings → Secrets and variables → Actions**.
 
 | Secret | Value |
 | --- | --- |
-| `ALTARE_API_KEY` | API key from the Altare console |
-| `ALTARE_SERVER_ID` | The server’s short id |
+| `ALTARE_API_KEY` | Team API token from **Team → Settings → API tokens** (`alt_…`). Needs `servers:view`, `servers:power`, and `servers:files`. |
+| `ALTARE_SERVER_ID` | The app id from the console URL (`/server/<id>/…`) |
 
 Until both secrets exist, the workflow fails on purpose and does not touch the server.
 

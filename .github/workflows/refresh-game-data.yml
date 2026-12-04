@@ -115,10 +115,19 @@ jobs:
             echo "Set repository secrets ALTARE_API_KEY and ALTARE_SERVER_ID before this workflow can upload art."
             exit 1
           fi
-          API="https://panel.altare.global/api/client"
+          # Console team API (alt_… token). Needs servers:view, servers:power, servers:files.
+          API="https://console.altare.gg/api"
           AUTH=(-H "Authorization: Bearer ${ALTARE_API_KEY}" -H "Accept: application/json")
+          JSON_AUTH=("${AUTH[@]}" -H "Content-Type: application/json")
 
-          # Altare/panel 502s are common on large uploads; retry with backoff.
+          TEAM=$(curl -fsS "${API}/api-tokens/self" "${AUTH[@]}" | jq -r .team.id)
+          if [[ -z "${TEAM}" || "${TEAM}" == "null" ]]; then
+            echo "Could not resolve Altare team id from ALTARE_API_KEY."
+            exit 1
+          fi
+          BASE="${API}/tenants/${TEAM}/servers/${ALTARE_SERVER_ID}"
+
+          # Altare 502s are common on large uploads; retry with backoff.
           curl_retry() {
             local label=$1
             shift
@@ -144,10 +153,11 @@ jobs:
             while true; do
               echo "Upload art.zip (attempt ${attempt}/${max})..."
               # Signed upload URLs are one-shot; refresh on every attempt.
-              URL=$(curl -fsS "${API}/servers/${ALTARE_SERVER_ID}/files/upload" "${AUTH[@]}" | jq -r .attributes.url)
+              URL=$(curl -fsS -X POST "${BASE}/files/uploads/url" "${JSON_AUTH[@]}" \
+                -d '{"directory":"/"}' | jq -r .url)
               if [[ -z "${URL}" || "${URL}" == "null" ]]; then
                 echo "Upload URL missing from Altare response."
-              elif curl -fsS -X POST "${URL}&directory=%2F" -F "files=@art.zip"; then
+              elif curl -fsS -X POST "${URL}" -F "files=@art.zip"; then
                 return 0
               fi
               if (( attempt >= max )); then
@@ -162,12 +172,9 @@ jobs:
           }
 
           upload_art
-          curl_retry "Decompress art.zip" -X POST "${API}/servers/${ALTARE_SERVER_ID}/files/decompress" \
-            "${AUTH[@]}" -H "Content-Type: application/json" \
-            -d '{"root":"/","file":"art.zip"}'
-          curl_retry "Delete art.zip" -X POST "${API}/servers/${ALTARE_SERVER_ID}/files/delete" \
-            "${AUTH[@]}" -H "Content-Type: application/json" \
-            -d '{"root":"/","files":["art.zip"]}'
-          curl_retry "Restart server" -X POST "${API}/servers/${ALTARE_SERVER_ID}/power" \
-            "${AUTH[@]}" -H "Content-Type: application/json" \
-            -d '{"signal":"restart"}'
+          curl_retry "Decompress art.zip" -X POST "${BASE}/files/decompress" \
+            "${JSON_AUTH[@]}" -d '{"root":"/","file":"art.zip"}'
+          curl_retry "Delete art.zip" -X POST "${BASE}/files/delete" \
+            "${JSON_AUTH[@]}" -d '{"paths":["/art.zip"]}'
+          curl_retry "Restart server" -X POST "${BASE}/power" \
+            "${JSON_AUTH[@]}" -d '{"signal":"restart"}'
