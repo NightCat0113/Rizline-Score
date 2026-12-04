@@ -111,33 +111,46 @@ jobs:
           ALTARE_SERVER_ID: ${{ secrets.ALTARE_SERVER_ID }}
         run: |
           set -euo pipefail
+          ALTARE_API_KEY="$(printf '%s' "${ALTARE_API_KEY}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          ALTARE_SERVER_ID="$(printf '%s' "${ALTARE_SERVER_ID}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/^["'\'']//;s/["'\'']$//')"
           if [ -z "${ALTARE_API_KEY}" ] || [ -z "${ALTARE_SERVER_ID}" ]; then
             echo "Set repository secrets ALTARE_API_KEY and ALTARE_SERVER_ID before this workflow can upload art."
             exit 1
           fi
-          # Console team API (alt_… token). Needs servers:view, servers:power, servers:files.
-          # Do not use the "Deploy from CI" preset alone — it omits servers:files.
           API="https://console.altare.gg/api"
           AUTH=(-H "Authorization: Bearer ${ALTARE_API_KEY}" -H "Accept: application/json")
           JSON_AUTH=("${AUTH[@]}" -H "Content-Type: application/json")
 
-          TOKEN_JSON=$(curl -fsS "${API}/api-tokens/self" "${AUTH[@]}")
+          echo "Using ALTARE_SERVER_ID=${ALTARE_SERVER_ID}"
+          echo "ALTARE_API_KEY prefix=${ALTARE_API_KEY:0:12}… (len=${#ALTARE_API_KEY})"
+
+          tmp_self=$(mktemp)
+          self_code=$(curl -sS -o "${tmp_self}" -w "%{http_code}" "${API}/api-tokens/self" "${AUTH[@]}" || true)
+          TOKEN_JSON=$(cat "${tmp_self}")
+          rm -f "${tmp_self}"
+          if [[ ! "${self_code}" =~ ^2 ]]; then
+            echo "GET /api-tokens/self HTTP ${self_code}: ${TOKEN_JSON}"
+            exit 1
+          fi
           TEAM=$(jq -r .team.id <<<"${TOKEN_JSON}")
           SCOPES=$(jq -r '.scopes | join(",")' <<<"${TOKEN_JSON}")
-          echo "Altare token scopes: ${SCOPES}"
+          SERVER_IDS=$(jq -c '.serverIds' <<<"${TOKEN_JSON}")
+          PREFIX=$(jq -r .prefix <<<"${TOKEN_JSON}")
+          echo "Altare token prefix=${PREFIX} scopes=${SCOPES} serverIds=${SERVER_IDS}"
           if [[ -z "${TEAM}" || "${TEAM}" == "null" ]]; then
             echo "Could not resolve Altare team id from ALTARE_API_KEY."
             exit 1
           fi
           if ! jq -e '.scopes | index("servers:files")' <<<"${TOKEN_JSON}" >/dev/null; then
             echo "ALTARE_API_KEY is missing servers:files (needed for upload/extract)."
-            echo "Create a Custom token with servers:view, servers:power, and servers:files."
-            echo "The 'Deploy from CI' preset does not include servers:files."
+            exit 1
+          fi
+          if [[ "${SERVER_IDS}" != "null" ]] && ! jq -e --arg id "${ALTARE_SERVER_ID}" '.serverIds | index($id)' <<<"${TOKEN_JSON}" >/dev/null; then
+            echo "ALTARE_SERVER_ID ${ALTARE_SERVER_ID} is not in this token's serverIds=${SERVER_IDS}"
             exit 1
           fi
           BASE="${API}/tenants/${TEAM}/servers/${ALTARE_SERVER_ID}"
 
-          # Print response body on HTTP errors (Altare 502s are common; retry with backoff).
           curl_retry() {
             local label=$1
             shift
@@ -167,21 +180,27 @@ jobs:
 
           upload_art() {
             local attempt=1 max=5 delay=5
-            local tmp code body URL
+            local tmp code body URL up_code up_body
             tmp=$(mktemp)
             while true; do
               echo "Upload art.zip (attempt ${attempt}/${max})..."
-              # Signed upload URLs are one-shot; refresh on every attempt.
               code=$(curl -sS -o "${tmp}" -w "%{http_code}" -X POST "${BASE}/files/uploads/url" \
                 "${JSON_AUTH[@]}" -d '{"directory":"/"}' || true)
               body=$(cat "${tmp}")
               if [[ "${code}" =~ ^2 ]]; then
                 URL=$(jq -r .url <<<"${body}")
-                if [[ -n "${URL}" && "${URL}" != "null" ]] && curl -fsS -X POST "${URL}" -F "files=@art.zip"; then
-                  rm -f "${tmp}"
-                  return 0
+                if [[ -n "${URL}" && "${URL}" != "null" ]]; then
+                  up_code=$(curl -sS -o "${tmp}" -w "%{http_code}" -X POST "${URL}" -F "files=@art.zip" || true)
+                  up_body=$(cat "${tmp}")
+                  if [[ "${up_code}" =~ ^2 ]]; then
+                    rm -f "${tmp}"
+                    echo "Upload art.zip OK (HTTP ${up_code})"
+                    return 0
+                  fi
+                  echo "Wings upload HTTP ${up_code}: ${up_body}"
+                else
+                  echo "Upload URL missing from Altare response: ${body}"
                 fi
-                echo "Upload POST failed or URL missing: ${body}"
               else
                 echo "Upload URL HTTP ${code}: ${body}"
               fi
