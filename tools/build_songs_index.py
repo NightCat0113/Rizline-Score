@@ -741,11 +741,14 @@ def main() -> int:
     }
     output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(built)} songs and {len(series)} series to {output_path.name}. Unmatched mapping rows: {missing_rows}.")
-    from bot.services.collection import write_special_illustrations
+    from bot.services.collection import write_special_illustrations, write_stickers
 
     specials = write_special_illustrations(ROOT)
     if specials:
         print(f"Wrote {specials} special illustrations.")
+    stickers = write_stickers(ROOT)
+    if stickers:
+        print(f"Wrote {stickers} stickers.")
     export_series_art(ROOT)
     return 0
 

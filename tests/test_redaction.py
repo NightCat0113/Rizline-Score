@@ -55,6 +55,7 @@ def test_derive_drops_personal_save_fields():
             {"amount": 1, "itemAssetId": "illustration.Song.0"},
             {"amount": 1, "itemAssetId": "mod.noBad"},
             {"amount": 1, "itemAssetId": "altIllustration.Song.0.0"},
+            {"amount": 1, "itemAssetId": "sticker.00001.0"},
             {"amount": 1, "itemAssetId": ""},
             "not-a-row",
         ],
@@ -98,6 +99,7 @@ def test_derive_drops_personal_save_fields():
         "layout.00001",
         "illustration.Song.0",
         "altIllustration.Song.0.0",
+        "sticker.00001.0",
     ]
     assert "mod.noBad" not in rendered
     assert save["mails"]

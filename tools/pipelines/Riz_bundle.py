@@ -2022,8 +2022,83 @@ def export_additional_api_json() -> None:
         except (requests.exceptions.RequestException, ValueError, OSError) as exc:
             failures.append(f"{action}: {exc}")
             print(f"ERROR exporting API action {action}: {exc}")
+    try:
+        written = export_layout_colors_from_default()
+        if written:
+            print(f"Wrote {written} layout colors from Default.json")
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        failures.append(f"layout: {exc}")
+        print(f"ERROR exporting layout colors from Default.json: {exc}")
     if failures:
         raise RuntimeError("Some API datasets could not be exported: " + "; ".join(failures))
+
+
+def export_layout_colors_from_default(default_path: Optional[Path] = None) -> int:
+    """Add numbered layouts from the game Default asset that locale/layout.json lacks.
+
+    The third-party layout API lags new Rizcard layouts. Existing color rows stay
+    as they are. Rank layouts stay out; they are not collectible cards.
+    Returns how many layouts were added.
+    """
+    path = default_path or (REPO_ROOT / "output" / "default.json")
+    if not path.is_file():
+        return 0
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    rows = payload.get("layoutColors") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError(f"Default.json has no layoutColors array: {path}")
+    output_path = LOCALE_DIR / "layout.json"
+    existing: Dict[str, Dict[str, str]] = {}
+    if output_path.is_file():
+        current = json.loads(output_path.read_text(encoding="utf-8"))
+        current_rows = current.get("layoutColors") if isinstance(current, dict) else None
+        if isinstance(current_rows, list):
+            for row in current_rows:
+                if isinstance(row, dict) and isinstance(row.get("id"), str):
+                    existing[row["id"]] = row
+    added = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        layout_id = str(row.get("id") or "").strip()
+        number = layout_id.removeprefix("layout.")
+        if not (layout_id.startswith("layout.") and number.isdigit()) or layout_id in existing:
+            continue
+        existing[layout_id] = {
+            "id": layout_id,
+            "bgColor1": _unity_color_hex(row.get("bgColor1")),
+            "bgColor2": _unity_color_hex(row.get("bgColor2")),
+            "fgColor": _unity_color_hex(row.get("fgColor")),
+        }
+        added += 1
+    if added == 0:
+        return 0
+    colors = sorted(existing.values(), key=lambda item: _layout_color_sort(str(item.get("id") or "")))
+    LOCALE_DIR.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps({"layoutColors": colors}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return added
+
+
+def _layout_color_sort(layout_id: str) -> tuple:
+    number = layout_id.rsplit(".", 1)[-1]
+    if number.isdigit():
+        return (0, int(number))
+    return (1, layout_id)
+
+
+def _unity_color_hex(value: Any) -> str:
+    if not isinstance(value, dict):
+        return "#FFFFFFFF"
+
+    def channel(name: str) -> str:
+        try:
+            amount = float(value.get(name) or 0)
+        except (TypeError, ValueError):
+            amount = 0.0
+        byte = max(0, min(255, int(round(amount * 255))))
+        return f"{byte:02X}"
+
+    return "#" + "".join(channel(name) for name in ("r", "g", "b", "a"))
 
 def export_mybest_scores(
     score_json_path: Optional[Path],

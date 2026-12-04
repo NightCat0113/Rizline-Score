@@ -230,11 +230,11 @@ class ScoresCog(commands.Cog):
         )
         await interaction.response.send_message(view.render(), view=view, ephemeral=private)
 
-    @app_commands.command(name="collection", description="Browse bios, layouts, or arts")
+    @app_commands.command(name="collection", description="Browse bios, layouts, arts, or stickers")
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(
-        type="Bios, layouts, or arts",
+        type="Bios, layouts, arts, or stickers",
         status="Owned/missing need /bind; ignored in catalog mode",
         private="Only you can see this reply",
     )
@@ -243,6 +243,7 @@ class ScoresCog(commands.Cog):
             app_commands.Choice(name="Bio", value="bio"),
             app_commands.Choice(name="Layout", value="layout"),
             app_commands.Choice(name="Arts", value="illustration"),
+            app_commands.Choice(name="Sticker", value="sticker"),
         ],
         status=[
             app_commands.Choice(name="All", value="all"),
@@ -263,7 +264,7 @@ class ScoresCog(commands.Cog):
                 "Too many lookups. Wait a moment and try again.", ephemeral=True
             )
             return
-        kind = type if type in {"bio", "layout", "illustration"} else "bio"
+        kind = type if type in {"bio", "layout", "illustration", "sticker"} else "bio"
         language = user_language(interaction.client.db, interaction.user.id)
         catalog = collection_rows(
             interaction.client.settings.repo_root,

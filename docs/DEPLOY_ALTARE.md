@@ -99,9 +99,9 @@ The code-only zip refreshes `bot/`, `rizline/`, `tools/`, `locale/`, `songs.json
 On Altare, `/refresh-game-data` starts the **Refresh game data** GitHub Action (needs `GITHUB_TOKEN` + `GITHUB_REPOSITORY` in the server `.env`). That workflow:
 
 1. Downloads catalog data and exports charts, bios, achievements, jackets (standard and HiRes), and series posters.
-2. Bakes layout cards into `output/layouts`.
-3. Commits `songs.json` / `mapping.json` / `bot/static/songs_index.json` / `bot/static/special_illustrations.json` / `locale` and pushes to `main` (so **Deploy Altare** restarts with the new catalog). Art is **not** committed.
-4. Packs `output/illust`, `output/illust_HiRes`, `output/series`, and `output/layouts` into an art-only zip, uploads it to Altare, extracts it over those folders, and restarts the server.
+2. Bakes layout cards into `output/layouts` and stickers into `output/stickers`.
+3. Commits `songs.json` / `mapping.json` / `bot/static/songs_index.json` / `bot/static/special_illustrations.json` / `bot/static/stickers.json` / `locale` and pushes to `main` (so **Deploy Altare** restarts with the new catalog). Art is **not** committed.
+4. Packs `output/illust`, `output/illust_HiRes`, `output/series`, `output/layouts`, and `output/stickers` into an art-only zip, uploads it to Altare, extracts it over those folders, and restarts the server.
 
 `/arts` sends the HiRes PNG when `output/illust_HiRes` is present. The collection grid keeps using the smaller `output/illust` files.
 
@@ -111,7 +111,8 @@ You can still refresh the catalog by hand on a PC (art upload is the GitHub Acti
 python tools/pipelines/Riz_bundle.py
 python tools/build_songs_index.py
 python tools/bake_layouts.py
-git add songs.json mapping.json bot/static/songs_index.json locale
+python tools/bake_stickers.py
+git add songs.json mapping.json bot/static/songs_index.json bot/static/stickers.json locale
 git commit -m "Update song catalog"
 git push origin main
 ```

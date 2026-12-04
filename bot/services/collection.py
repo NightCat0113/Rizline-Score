@@ -1,4 +1,4 @@
-"""Owned bios, layouts, and illustrations from the score cache plus local catalogs."""
+"""Owned bios, layouts, illustrations, and stickers from the score cache plus local catalogs."""
 
 from __future__ import annotations
 
@@ -42,6 +42,8 @@ def collection_rows(
         return _layout_rows(repo_root)
     if kind == "illustration":
         return _illustration_rows(repo_root, songs)
+    if kind == "sticker":
+        return _sticker_rows(repo_root)
     return []
 
 
@@ -55,7 +57,10 @@ def filter_collection(
     mode = status if status in {"owned", "missing", "all"} else "all"
     if kind == "bio":
         return _filter_bios(rows, owned, mode)
-    prefix = ("layout.",) if kind == "layout" else ("illustration.", "altIllustration.")
+    prefix = {
+        "layout": ("layout.",),
+        "sticker": ("sticker.",),
+    }.get(kind, ("illustration.", "altIllustration."))
     return _filter_assets(rows, owned, mode, kind, prefix)
 
 
@@ -96,6 +101,8 @@ def _filter_assets(
         extras = sorted(owned_ids - catalog_ids)
         if kind == "layout":
             extras = [asset for asset in extras if asset.removeprefix("layout.").isdigit()]
+        elif kind == "sticker":
+            extras = [asset for asset in extras if _STICKER_ID.fullmatch(asset)]
         filtered.extend({"id": asset, "kind": kind, "name": asset} for asset in extras)
     elif status == "missing":
         filtered = [row for row in rows if row["id"] not in owned]
@@ -178,6 +185,7 @@ def _bio_rows(repo_root: Path, language: str) -> list[dict[str, str]]:
 # 46–48 only have color swatches. 49 has a card but no layoutColors row.
 _LAYOUT_PLACEHOLDERS = {"layout.00046", "layout.00047", "layout.00048"}
 _LAYOUT_WITHOUT_COLORS = {"layout.00049"}
+_STICKER_ID = re.compile(r"sticker\.\d+\.\d+")
 
 
 def _layout_rows(repo_root: Path) -> list[dict[str, str]]:
@@ -219,6 +227,77 @@ def _drawable_layout_ids(repo_root: Path) -> set[str]:
             if number.isdigit():
                 found.add(f"layout.{number}")
     return found
+
+
+def stickers_catalog_path(repo_root: Path) -> Path:
+    return repo_root / "bot" / "static" / "stickers.json"
+
+
+def write_stickers(repo_root: Path) -> int:
+    """Refresh the committed sticker catalog from download/fileList.json."""
+    found = _stickers_from_filelist(repo_root)
+    if not found:
+        return 0
+    path = stickers_catalog_path(repo_root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(found, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return len(found)
+
+
+def _sticker_rows(repo_root: Path) -> list[dict[str, str]]:
+    return [
+        {"id": sticker_id, "kind": "sticker", "name": _sticker_name(sticker_id)}
+        for sticker_id in _sticker_ids(repo_root)
+    ]
+
+
+def _sticker_ids(repo_root: Path) -> list[str]:
+    listed = _stickers_from_filelist(repo_root)
+    if listed:
+        return listed
+    return _stickers_from_catalog(repo_root)
+
+
+def _stickers_from_filelist(repo_root: Path) -> list[str]:
+    return _filter_sticker_keys(_json_list(repo_root / "download" / "fileList.json"))
+
+
+def _stickers_from_catalog(repo_root: Path) -> list[str]:
+    path = stickers_catalog_path(repo_root)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(payload, list):
+        return []
+    return _filter_sticker_keys([[item] for item in payload if isinstance(item, str)])
+
+
+def _filter_sticker_keys(payload: object) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+    if not isinstance(payload, (list, tuple)):
+        return found
+    for entry in payload:
+        if not (isinstance(entry, (list, tuple)) and entry and isinstance(entry[0], str)):
+            continue
+        key = entry[0].strip()
+        if not _STICKER_ID.fullmatch(key) or key in seen:
+            continue
+        seen.add(key)
+        found.append(key)
+    found.sort(key=_sticker_sort)
+    return found
+
+
+def _sticker_sort(sticker_id: str) -> tuple[int, int]:
+    _prefix, pack, piece = sticker_id.split(".", 2)
+    return int(pack), int(piece)
+
+
+def _sticker_name(sticker_id: str) -> str:
+    _prefix, pack, piece = sticker_id.split(".", 2)
+    return f"{pack} · {int(piece) + 1}"
 
 
 def _layout_sort(layout_id: str) -> tuple[int, int | str]:

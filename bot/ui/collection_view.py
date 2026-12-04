@@ -27,6 +27,7 @@ _GRID_COPY = {
     "en": {
         "layout": "Layouts",
         "illustration": "Arts",
+        "sticker": "Stickers",
         "owned": "Owned",
         "page": "Page",
         "all": "All",
@@ -38,6 +39,7 @@ _GRID_COPY = {
     "zh-Hans": {
         "layout": "布局",
         "illustration": "插画",
+        "sticker": "贴纸",
         "owned": "已获得",
         "page": "页",
         "all": "全部",
@@ -49,6 +51,7 @@ _GRID_COPY = {
     "zh-Hant": {
         "layout": "佈局",
         "illustration": "插畫",
+        "sticker": "貼紙",
         "owned": "已獲得",
         "page": "頁",
         "all": "全部",
@@ -60,6 +63,7 @@ _GRID_COPY = {
     "ja": {
         "layout": "レイアウト",
         "illustration": "イラスト",
+        "sticker": "ステッカー",
         "owned": "所持",
         "page": "ページ",
         "all": "すべて",
@@ -194,7 +198,7 @@ class CollectionGridView(discord.ui.View):
         self.owned = owned
         self.owned_count = owned_count
         self.total = total
-        self.kind = kind if kind in {"layout", "illustration"} else "illustration"
+        self.kind = kind if kind in {"layout", "illustration", "sticker"} else "illustration"
         self.status = status if status in {"all", "owned", "missing"} else "all"
         self.language = _language(language, _GRID_COPY)
         self.illust_hires_dir = illust_hires_dir

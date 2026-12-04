@@ -84,7 +84,7 @@ The score cache built by `derive_minimal_cache` contains:
 - username, total RKS, `myBest`, `levelsRks`
 - profile-card ids and avatar position
 - achievement ids and unlock times
-- owned `bio.`, `layout.`, `illustration.`, and `altIllustration.` ids
+- owned `bio.`, `layout.`, `illustration.`, `altIllustration.`, and `sticker.` ids
 - a tutorial `challenge` / `challengeProgress` blob
 
 The challenge blob is copied with a denylist of credential-like key names, not an allowlist of known fields. Asyncombat match history is not part of this cache. `/asyncombat` and `/weekly` results are sent back through Discord and are not written into `score_cache`.

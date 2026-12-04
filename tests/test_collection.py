@@ -263,6 +263,56 @@ def test_collection_grid_renders_png(tmp_path: Path):
         assert image.height > 160
 
 
+def test_stickers_catalog_and_grid(tmp_path: Path, monkeypatch):
+    from bot.services import collection as collection_service
+
+    catalog = tmp_path / "bot" / "static"
+    catalog.mkdir(parents=True)
+    (catalog / "stickers.json").write_text(
+        json.dumps(["sticker.00002.0", "sticker.00001.2", "sticker.not-a-sticker", "sticker.00001.0.HiRes"]),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(collection_service, "stickers_catalog_path", lambda _root: catalog / "stickers.json")
+    rows = collection_rows(tmp_path, "en", "sticker")
+    assert rows == [
+        {"id": "sticker.00001.2", "kind": "sticker", "name": "00001 · 3"},
+        {"id": "sticker.00002.0", "kind": "sticker", "name": "00002 · 1"},
+    ]
+    owned_rows, owned_count, total = filter_collection(
+        rows,
+        {"sticker.00002.0", "sticker.00009.1", "layout.00001"},
+        "owned",
+        "sticker",
+    )
+    assert [row["id"] for row in owned_rows] == ["sticker.00002.0", "sticker.00009.1"]
+    assert owned_count == 1
+    assert total == 2
+    art_dir = tmp_path / "output" / "stickers"
+    art_dir.mkdir(parents=True)
+    Image.new("RGBA", (48, 32), (220, 40, 90, 255)).save(art_dir / "sticker.00001.2.png")
+    png = render_collection_grid(
+        rows=rows[:1],
+        owned={"sticker.00001.2"},
+        title="Stickers",
+        progress="Owned 1 / 2",
+        page_label="Page 1/1",
+        illust_hires_dir=tmp_path / "hires",
+        illust_dir=tmp_path / "illust",
+        font_path=ROOT / "assets" / "fonts" / "Source Han Sans CN&Comfortaa Hybrid Bold.ttf",
+        repo_root=tmp_path,
+    )
+    assert png.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_numbered_layouts_include_the_new_cards():
+    layout_ids = [row["id"] for row in collection_rows(ROOT, "en", "layout")]
+    assert "layout.00058" in layout_ids
+    assert "layout.00083" in layout_ids
+    assert "layout.00046" not in layout_ids
+    assert not any(layout_id.startswith("layout.rank") for layout_id in layout_ids)
+    assert layout_ids.index("layout.00057") < layout_ids.index("layout.00083")
+
+
 def test_catalog_mode_hides_ownership_marks(tmp_path: Path):
     font = ROOT / "assets" / "fonts" / "Source Han Sans CN&Comfortaa Hybrid Bold.ttf"
     illust = tmp_path / "illust"

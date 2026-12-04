@@ -8,14 +8,15 @@ Usage (from the repo root):
   python tools/pack_altare.py --out dist/rizline-altare.zip
 
 The default pack includes code, locale catalogs, the song index, the
-font, and ``output/illust`` + ``output/series`` + ``output/layouts``.
-High-res jackets are optional. Bake layouts first with
-``python tools/bake_layouts.py`` so collection cards are real art, not
-color swatches. ``--code-only`` is the GitHub Actions payload: code and
-catalogs only, so a deploy does not replace art, the font, ``.env``,
-or ``var/`` already on the server. ``--art-only`` packs
-``output/illust``, ``output/illust_HiRes``, ``output/series``, and
-``output/layouts`` so ``/arts`` can send the high-resolution jackets.
+font, and ``output/illust`` + ``output/series`` + ``output/layouts`` +
+``output/stickers``. High-res jackets are optional. Bake layouts first
+with ``python tools/bake_layouts.py`` so collection cards are real art,
+not color swatches, and bake stickers with ``python tools/bake_stickers.py``.
+``--code-only`` is the GitHub Actions payload: code and catalogs only, so
+a deploy does not replace art, the font, ``.env``, or ``var/`` already on
+the server. ``--art-only`` packs ``output/illust``, ``output/illust_HiRes``,
+``output/series``, ``output/layouts``, and ``output/stickers`` so ``/arts``
+can send the high-resolution jackets.
 """
 
 from __future__ import annotations
@@ -70,7 +71,7 @@ SKIP_DIR_NAMES = {
 
 SKIP_SUFFIXES = {".pyc", ".pyo", ".pyd"}
 
-_ART_FOLDERS = ("output/illust", "output/series", "output/layouts")
+_ART_FOLDERS = ("output/illust", "output/series", "output/layouts", "output/stickers")
 _HIRES_FOLDER = "output/illust_HiRes"
 
 
@@ -130,7 +131,7 @@ def pack(out: Path, *, include_hires: bool, code_only: bool, art_only: bool = Fa
     size_mb = out.stat().st_size / (1024 * 1024)
     print(f"Wrote {out} ({size_mb:.1f} MB, {added} entries)")
     if art_only:
-        print("Art-only pack: output/illust, output/illust_HiRes, output/series, output/layouts")
+        print("Art-only pack: output/illust, output/illust_HiRes, output/series, output/layouts, output/stickers")
     elif code_only:
         print("Code-only pack: does not include output/, assets/, .env, or var/")
     else:
@@ -158,7 +159,7 @@ def main() -> None:
     parser.add_argument(
         "--art-only",
         action="store_true",
-        help="Pack output/illust, output/series, and output/layouts only",
+        help="Pack output/illust, output/series, output/layouts, and output/stickers only",
     )
     args = parser.parse_args()
     if args.code_only and args.hires:

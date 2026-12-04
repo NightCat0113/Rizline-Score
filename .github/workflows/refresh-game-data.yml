@@ -3,8 +3,8 @@ name: Refresh game data
 # Started by /refresh-game-data on Altare (workflow_dispatch), or by hand in Actions.
 # Rebuilds songs.json / mapping.json / songs_index / locale, commits, and pushes to
 # main so Deploy Altare picks up the catalog. Also exports standard jackets, series
-# posters, HiRes jackets, and baked layout cards, then uploads an art-only zip
-# to Altare. output/ is not committed.
+# posters, HiRes jackets, baked layout cards, and stickers, then uploads an art-only
+# zip to Altare. output/ is not committed.
 
 on:
   workflow_dispatch:
@@ -43,18 +43,20 @@ jobs:
             --export-bios
           python tools/build_songs_index.py
           python tools/bake_layouts.py
+          python tools/bake_stickers.py
           test -f bot/static/songs_index.json
           test -f songs.json
           test -d output/illust
           test -d output/series
           test -d output/layouts
+          test -d output/stickers
 
       - name: Commit and push catalog updates
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- songs.json mapping.json bot/static/songs_index.json bot/static/special_illustrations.json locale
+          git add -- songs.json mapping.json bot/static/songs_index.json bot/static/special_illustrations.json bot/static/stickers.json locale
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
             exit 0

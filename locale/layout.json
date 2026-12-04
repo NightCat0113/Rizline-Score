@@ -335,6 +335,162 @@
       "bgColor1": "#A0A4E9FF",
       "bgColor2": "#3B2A6FFF",
       "fgColor": "#FFFF00FF"
+    },
+    {
+      "id": "layout.00058",
+      "bgColor1": "#738C7BFF",
+      "bgColor2": "#FECF38FF",
+      "fgColor": "#121211FF"
+    },
+    {
+      "id": "layout.00059",
+      "bgColor1": "#EB5733FF",
+      "bgColor2": "#FF8E8EFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00060",
+      "bgColor1": "#4C4C4CFF",
+      "bgColor2": "#A0A0A0FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00061",
+      "bgColor1": "#375176FF",
+      "bgColor2": "#DF65BAFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00062",
+      "bgColor1": "#F0C939FF",
+      "bgColor2": "#A5B5E8FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00063",
+      "bgColor1": "#A3A6FFFF",
+      "bgColor2": "#BDBFFDFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00064",
+      "bgColor1": "#BB4332FF",
+      "bgColor2": "#D8703DFF",
+      "fgColor": "#F4F0DFFF"
+    },
+    {
+      "id": "layout.00065",
+      "bgColor1": "#7A8587FF",
+      "bgColor2": "#B6BBBFFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00066",
+      "bgColor1": "#6FC7D9FF",
+      "bgColor2": "#FADCA6FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00067",
+      "bgColor1": "#99A6AFFF",
+      "bgColor2": "#C3CACEFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00068",
+      "bgColor1": "#5E4599FF",
+      "bgColor2": "#8471ACFF",
+      "fgColor": "#E5F1F0FF"
+    },
+    {
+      "id": "layout.00069",
+      "bgColor1": "#D87536FF",
+      "bgColor2": "#B4C1A1FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00070",
+      "bgColor1": "#7FA3B0FF",
+      "bgColor2": "#ADD5EAFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00071",
+      "bgColor1": "#2674AAFF",
+      "bgColor2": "#ECC1CBFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00072",
+      "bgColor1": "#C6C9C8FF",
+      "bgColor2": "#F6F6F6FF",
+      "fgColor": "#383838FF"
+    },
+    {
+      "id": "layout.00073",
+      "bgColor1": "#FFFC36FF",
+      "bgColor2": "#D0D3D2FF",
+      "fgColor": "#454645FF"
+    },
+    {
+      "id": "layout.00074",
+      "bgColor1": "#5C44A0FF",
+      "bgColor2": "#FF00FFFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00075",
+      "bgColor1": "#F7B99CFF",
+      "bgColor2": "#FCD8C6FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00076",
+      "bgColor1": "#81B0DDFF",
+      "bgColor2": "#97CCFFFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00077",
+      "bgColor1": "#DD873AFF",
+      "bgColor2": "#516473FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00078",
+      "bgColor1": "#00C0FFFF",
+      "bgColor2": "#FEFF75FF",
+      "fgColor": "#A33A26FF"
+    },
+    {
+      "id": "layout.00079",
+      "bgColor1": "#211C20FF",
+      "bgColor2": "#D0B398FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00080",
+      "bgColor1": "#F6BE98FF",
+      "bgColor2": "#FFFFFFFF",
+      "fgColor": "#4191EFFF"
+    },
+    {
+      "id": "layout.00081",
+      "bgColor1": "#303030FF",
+      "bgColor2": "#4F4F4FFF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00082",
+      "bgColor1": "#FFA3B4FF",
+      "bgColor2": "#FFDAE6FF",
+      "fgColor": "#FFFFFFFF"
+    },
+    {
+      "id": "layout.00083",
+      "bgColor1": "#8AC0E6FF",
+      "bgColor2": "#C7E7FFFF",
+      "fgColor": "#FFFFFFFF"
     }
   ]
 }

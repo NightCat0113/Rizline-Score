@@ -59,7 +59,7 @@ def help_parts(command_ids: dict[str, int]) -> tuple[str, list[tuple[str, str]],
                     f"{mention('series')} `name` — One track series",
                     f"{mention('random')} — A random chart. Optional difficulty and level range",
                     f"{mention('charts')} `min` `max` — Charts between two constants. Optional difficulty",
-                    f"{mention('collection')} — Bios, layouts, and arts. Owned and Missing need {mention('bind')}",
+                    f"{mention('collection')} — Bios, layouts, arts, and stickers. Owned and Missing need {mention('bind')}",
                 ]
             ),
         ),

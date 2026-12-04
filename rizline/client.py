@@ -427,14 +427,14 @@ def derive_minimal_cache(save: dict) -> dict:
 
 
 def _collectible_ids(save: dict) -> list[str]:
-    """Owned bios, layouts, and illustrations. Shop ledgers and other item types stay out."""
+    """Owned bios, layouts, illustrations, and stickers. Shop ledgers stay out."""
     seen: set[str] = set()
     result: list[str] = []
     for item in save.get("getItems") or []:
         if not isinstance(item, dict):
             continue
         asset = str(item.get("itemAssetId") or "").strip()
-        if not asset.startswith(("bio.", "layout.", "illustration.", "altIllustration.")) or asset in seen:
+        if not asset.startswith(("bio.", "layout.", "illustration.", "altIllustration.", "sticker.")) or asset in seen:
             continue
         seen.add(asset)
         result.append(asset)

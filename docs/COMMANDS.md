@@ -22,7 +22,7 @@ You do not need an account for this.
 2. In `title`, start typing a song name and pick a suggestion.
 3. Press Enter.
 
-You get a card with the jacket and the charts. `/arts` is the same idea for jacket pictures. `/series` is one track series. `/random` picks a chart for you. `/charts` lists charts between two levels. `/collection` browses bios, layouts, and arts.
+You get a card with the jacket and the charts. `/arts` is the same idea for jacket pictures. `/series` is one track series. `/random` picks a chart for you. `/charts` lists charts between two levels. `/collection` browses bios, layouts, arts, and stickers.
 
 ### 3. Show your own scores
 
@@ -72,7 +72,7 @@ Song lookups read a catalog stored with the bot. Score commands read the cache f
 | `/series` | Nothing | Track-series card |
 | `/random` | Nothing | One random chart |
 | `/charts` | Nothing | A paged list of charts in a level range |
-| `/collection` | Nothing to browse. `/bind` for Owned and Missing | Bios, layouts, or arts |
+| `/collection` | Nothing to browse. `/bind` for Owned and Missing | Bios, layouts, arts, or stickers |
 | `/bind` | Your Rizline email | A saved login and a score cache |
 | `/refresh` | A saved login | An updated score cache |
 | `/profile` | A fresh cache. Another person only if they used `/share on` | RKS and top charts |
@@ -128,11 +128,11 @@ Song lookups read a catalog stored with the bot. Score commands read the cache f
 
 ## `/collection`
 
-**Function.** Browse bios, layouts, or jacket arts.
+**Function.** Browse bios, layouts, jacket arts, or stickers.
 
-**What it does.** Sends a paged image. Bios are text pills. Layouts and arts are a grid. If you are bound, owned items are marked and the caption shows how many you have. Buttons change the page. Only you can press them.
+**What it does.** Sends a paged image. Bios are text pills. Layouts, arts, and stickers are a grid. If you are bound, owned items are marked and the caption shows how many you have. Buttons change the page. Only you can press them.
 
-**How it works.** `type` is required: Bio, Layout, or Arts. `status` is All, Owned, or Missing. All works with no account and ignores ownership. Owned and Missing need a cache that includes collection data. If the cache is older than that feature, run `/refresh`. Set `private` to hide the reply.
+**How it works.** `type` is required: Bio, Layout, Arts, or Sticker. `status` is All, Owned, or Missing. All works with no account and ignores ownership. Owned and Missing need a cache that includes collection data. If the cache is older than that feature, run `/refresh`. Set `private` to hide the reply.
 
 ## `/bind`
 

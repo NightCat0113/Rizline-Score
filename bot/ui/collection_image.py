@@ -13,6 +13,7 @@ from bot.services.profile import layout_colors
 from bot.services.songdata import illustration_file
 from bot.ui.b40_image import _aa_round_mask, load_bundle_texture
 from bot.ui.layout_card import load_collection_layout
+from bot.ui.sticker_image import load_sticker
 from bot.ui.textfont import hangul_face, load_face, load_hangul, one_line
 
 
@@ -55,6 +56,7 @@ _FRAME = 36
 _LAYOUT_W = 320
 _LAYOUT_H = 446
 _ILLUST = 360
+_STICKER = 260
 _CAPTION = 36
 # Soft dark rim behind layouts so near-white cards (e.g. 00031) stay readable.
 # Side segments stop before corners so the bezel never wraps past the round.
@@ -82,8 +84,12 @@ def render_collection_grid(
     repo_root: Path,
 ) -> bytes:
     kind = str(rows[0].get("kind") or "") if rows else "illustration"
-    cell_w, cell_h = (_LAYOUT_W, _LAYOUT_H) if kind == "layout" else (_ILLUST, _ILLUST)
-    columns = 4 if kind == "layout" else 3
+    if kind == "layout":
+        cell_w, cell_h, columns = _LAYOUT_W, _LAYOUT_H, 4
+    elif kind == "sticker":
+        cell_w, cell_h, columns = _STICKER, _STICKER, 4
+    else:
+        cell_w, cell_h, columns = _ILLUST, _ILLUST, 3
     count = max(1, len(rows))
     row_count = max(1, (count + columns - 1) // columns)
     width = _FRAME * 2 + columns * cell_w + (columns - 1) * _GAP
@@ -344,6 +350,8 @@ def _tile(
             return cached.copy()
     if kind == "layout":
         image = _layout_tile(repo_root, asset_id, cell_w, cell_h)
+    elif kind == "sticker":
+        image = _sticker_tile(repo_root, asset_id, cell_w)
     else:
         image = _illustration_tile(asset_id, illust_hires_dir, illust_dir, repo_root, cell_w)
     if not is_owned:
@@ -380,6 +388,19 @@ def _illustration_tile(
         finally:
             texture.close()
     return _round_cover(Image.new("RGBA", (size, size), (210, 214, 218, 255)), size)
+
+
+def _sticker_tile(repo_root: Path, sticker_id: str, size: int) -> Image.Image:
+    """Fit the whole decal in a rounded square. Cover-crop would clip transparent stickers."""
+    art = load_sticker(repo_root, sticker_id)
+    if art is None:
+        return _round_cover(Image.new("RGBA", (size, size), (210, 214, 218, 255)), size)
+    try:
+        fitted = _fit_rgba(art, size, size)
+    finally:
+        art.close()
+    fitted.putalpha(ImageChops.multiply(fitted.getchannel("A"), _aa_round_mask(size, size, 18)))
+    return fitted
 
 
 def _layout_tile(repo_root: Path, layout_id: str, cell_w: int, cell_h: int) -> Image.Image:
