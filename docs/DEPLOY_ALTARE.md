@@ -133,6 +133,8 @@ In the GitHub repo: **Settings → Secrets and variables → Actions**.
 
 Until both secrets exist, the workflow fails on purpose and does not touch the server.
 
+If Actions fails with a Cloudflare “Just a moment…” HTML body on `console.altare.gg`, the runner IP is being bot-challenged. That is not a bad token. Upload `dist/rizline-altare.zip` from the console Files UI, run Actions on a [self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners), or ask Altare to allow `/api` Bearer requests from CI without a browser challenge.
+
 ### Day to day
 
 1. Commit on `main` and `git push origin main` (or run the **Deploy Altare** workflow by hand).

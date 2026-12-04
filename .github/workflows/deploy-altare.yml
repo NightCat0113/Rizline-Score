@@ -92,6 +92,13 @@ jobs:
           TOKEN_JSON=$(cat "${tmp_self}")
           rm -f "${tmp_self}"
           if [[ ! "${self_code}" =~ ^2 ]]; then
+            if grep -qi 'Just a moment\|cf-chl\|challenge-platform' <<<"${TOKEN_JSON}"; then
+              echo "Cloudflare blocked this GitHub Actions runner from console.altare.gg (bot challenge)."
+              echo "Your API token is fine; CI cannot pass the JS challenge."
+              echo "Workarounds: upload the zip from the Altare Files UI, use a self-hosted runner,"
+              echo "or ask Altare to allow API Bearer requests from CI without a browser challenge."
+              exit 1
+            fi
             echo "GET /api-tokens/self HTTP ${self_code}: ${TOKEN_JSON}"
             exit 1
           fi
