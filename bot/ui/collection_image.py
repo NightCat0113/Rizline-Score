@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+from bot.services.collection import sticker_held
 from bot.services.profile import layout_colors
 from bot.services.songdata import illustration_file
 from bot.ui.b40_image import _aa_round_mask, load_bundle_texture
@@ -87,7 +88,8 @@ def render_collection_grid(
     if kind == "layout":
         cell_w, cell_h, columns = _LAYOUT_W, _LAYOUT_H, 4
     elif kind == "sticker":
-        cell_w, cell_h, columns = _STICKER, _STICKER, 4
+        # One pack is three stickers. Four packs fill the page.
+        cell_w, cell_h, columns = _STICKER, _STICKER, 3
     else:
         cell_w, cell_h, columns = _ILLUST, _ILLUST, 3
     count = max(1, len(rows))
@@ -119,7 +121,12 @@ def render_collection_grid(
         x = _FRAME + column * (cell_w + _GAP)
         y = _HEADER + grid_row * (cell_h + _CAPTION + _GAP)
         asset_id = str(row.get("id") or "")
-        is_owned = True if not track_owned else asset_id in owned
+        if not track_owned:
+            is_owned = True
+        elif kind == "sticker":
+            is_owned = sticker_held(asset_id, owned or set())
+        else:
+            is_owned = asset_id in owned
         tile = _tile(row, is_owned, cell_w, cell_h, illust_hires_dir, illust_dir, repo_root)
         if tile.mode == "RGBA":
             canvas.alpha_composite(tile, (x, y))

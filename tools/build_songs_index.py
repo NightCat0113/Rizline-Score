@@ -207,12 +207,23 @@ def chart_end_beats(path: Path) -> float:
     return best
 
 
-def song_length(charts_dir: Path, asset_id: str, bpm: float | None) -> float | None:
+def song_length(
+    charts_dir: Path,
+    asset_id: str,
+    bpm: float | None,
+    difficulties: tuple[str, ...] | None = None,
+) -> float | None:
+    """Seconds from the shortest published chart.
+
+    Unpublished chart files can be a few beats long (Con::neC's EZ file). Those
+    must not win just because the file is small.
+    """
     if not bpm:
         return None
+    names = DIFFICULTIES if difficulties is None else difficulties
     charts = [
         path
-        for difficulty in DIFFICULTIES
+        for difficulty in names
         if (path := charts_dir / f"chart.{asset_id}.{difficulty}.json").is_file()
     ]
     if not charts:
@@ -694,7 +705,7 @@ def main() -> int:
         bpm = song_bpm(charts_dir, str(asset_id))
         if bpm is not None:
             item["bpm"] = bpm
-        length = song_length(charts_dir, str(asset_id), bpm)
+        length = song_length(charts_dir, str(asset_id), bpm, tuple(charts))
         if length is not None:
             item["length"] = length
         illustrator = illustrators.get(illustration_id, "")

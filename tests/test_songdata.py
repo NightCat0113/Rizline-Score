@@ -11,6 +11,12 @@ def _index() -> SongIndex:
     return SongIndex.load(ROOT / "bot" / "static" / "songs_index.json")
 
 
+def test_connec_length_uses_the_published_chart():
+    index = _index()
+    song = index.by_asset["ConneC.SaltySalt.0"]
+    assert song.length_seconds == 152.0
+
+
 def test_normalize_matches_letters_and_numbers():
     assert normalize("LINK x LIN＃S") == "linkxlins"
     assert normalize("竹") == "竹"

@@ -302,6 +302,29 @@ def test_stickers_catalog_and_grid(tmp_path: Path, monkeypatch):
         repo_root=tmp_path,
     )
     assert png.startswith(b"\x89PNG\r\n\x1a\n")
+    with Image.open(io.BytesIO(png)) as image:
+        # Three columns: frame, three sticker cells, two gaps.
+        assert image.width == 36 * 2 + 260 * 3 + 16 * 2
+
+
+def test_sticker_pack_or_single_keeps_a_row_of_three():
+    pieces = [
+        {"id": f"sticker.00001.{piece}", "kind": "sticker", "name": f"00001 · {piece + 1}"}
+        for piece in range(3)
+    ]
+    pieces += [
+        {"id": f"sticker.00002.{piece}", "kind": "sticker", "name": f"00002 · {piece + 1}"}
+        for piece in range(3)
+    ]
+    bought_pack, pack_count, total = filter_collection(pieces, {"sticker.00001"}, "owned", "sticker")
+    assert [row["id"] for row in bought_pack] == [f"sticker.00001.{piece}" for piece in range(3)]
+    assert pack_count == 3
+    assert total == 6
+    bought_one, one_count, _ = filter_collection(pieces, {"sticker.00002.1"}, "owned", "sticker")
+    assert [row["id"] for row in bought_one] == [f"sticker.00002.{piece}" for piece in range(3)]
+    assert one_count == 1
+    missing, _, _ = filter_collection(pieces, {"sticker.00001"}, "missing", "sticker")
+    assert [row["id"] for row in missing] == [f"sticker.00002.{piece}" for piece in range(3)]
 
 
 def test_numbered_layouts_include_the_new_cards():

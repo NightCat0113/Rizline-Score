@@ -57,6 +57,8 @@ def filter_collection(
     mode = status if status in {"owned", "missing", "all"} else "all"
     if kind == "bio":
         return _filter_bios(rows, owned, mode)
+    if kind == "sticker":
+        return _filter_stickers(rows, owned, mode)
     prefix = {
         "layout": ("layout.",),
         "sticker": ("sticker.",),
@@ -86,6 +88,58 @@ def _filter_bios(
     return filtered, owned_count, len(slots)
 
 
+def sticker_held(sticker_id: str, owned: set[str]) -> bool:
+    """A piece is owned on its own, or because the player bought its pack."""
+    if sticker_id in owned:
+        return True
+    pack = sticker_id.rsplit(".", 1)[0]
+    return pack in owned and pack != sticker_id
+
+
+def _filter_stickers(
+    rows: list[dict[str, str]],
+    owned: set[str],
+    status: str,
+) -> tuple[list[dict[str, str]], int, int]:
+    """Keep each pack as three tiles so the grid stays 3 columns by 4 packs.
+
+    Owned shows a pack when any piece, or the pack itself, is owned. Missing
+    shows a pack that still has a piece to buy. Progress counts pieces.
+    """
+    packs: dict[str, list[dict[str, str]]] = {}
+    order: list[str] = []
+    for row in rows:
+        pack = row["id"].rsplit(".", 1)[0]
+        if pack not in packs:
+            order.append(pack)
+            packs[pack] = []
+        packs[pack].append(row)
+    owned_count = sum(1 for row in rows if sticker_held(row["id"], owned))
+    catalog_ids = {row["id"] for row in rows}
+
+    def wanted(pack: str) -> bool:
+        pieces = packs[pack]
+        held = sum(1 for row in pieces if sticker_held(row["id"], owned))
+        if status == "owned":
+            return held > 0
+        if status == "missing":
+            return held < len(pieces)
+        return True
+
+    filtered = [row for pack in order if wanted(pack) for row in packs[pack]]
+    if status == "owned":
+        extras = sorted(asset for asset in owned if asset.startswith("sticker.") and asset not in catalog_ids)
+        for asset in extras:
+            if _STICKER_ID.fullmatch(asset):
+                filtered.append({"id": asset, "kind": "sticker", "name": _sticker_name(asset)})
+                continue
+            if re.fullmatch(r"sticker\.\d+", asset) and not any(row["id"].startswith(f"{asset}.") for row in rows):
+                for piece in range(3):
+                    piece_id = f"{asset}.{piece}"
+                    filtered.append({"id": piece_id, "kind": "sticker", "name": _sticker_name(piece_id)})
+    return filtered, owned_count, len(catalog_ids)
+
+
 def _filter_assets(
     rows: list[dict[str, str]],
     owned: set[str],
@@ -101,8 +155,6 @@ def _filter_assets(
         extras = sorted(owned_ids - catalog_ids)
         if kind == "layout":
             extras = [asset for asset in extras if asset.removeprefix("layout.").isdigit()]
-        elif kind == "sticker":
-            extras = [asset for asset in extras if _STICKER_ID.fullmatch(asset)]
         filtered.extend({"id": asset, "kind": kind, "name": asset} for asset in extras)
     elif status == "missing":
         filtered = [row for row in rows if row["id"] not in owned]
